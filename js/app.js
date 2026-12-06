@@ -139,9 +139,9 @@ function renderProgram(v) {
     const startLine = heard
       ? `Začátek: ${fmtHMS(v.record.startedAt)}${v.record.partial ? ` (naladěno od ${fmtMS(v.record.offsetMs)})` : ''}`
       : `Ve vysílání od ${fmtHMS(live.start)} (podle plánu, nejsi naladěn)`;
-    now = `<div class="now-box">${live.img ? `<img src="${esc(live.img)}" alt="">` : '<span class="ph"></span>'}
+now = `${live.img ? `<img src="${esc(live.img)}" alt="">` : '<span class="ph"></span>'}
       <div><h4>${titleLink(live.trackId, live.name)}</h4><p>${esc(artist(live))}</p><p>${startLine}</p><p>${fmtMS(v.positionMs)} / ${fmtMS(live.durationMs)}</p>
-      ${live.note ? `<p><span class="tag">${esc(live.note)}</span></p>` : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div></div>`;
+      ${live.note ? `<p><span class="tag">${esc(live.note)}</span></p>` : ''}<div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>`;
   }
   setHtml($('boxNow'), now);
 
