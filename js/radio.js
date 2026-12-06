@@ -519,4 +519,3 @@ export function getView(now = Date.now()) {
 }
 
 export { UserError };
-```[cite: 9]
