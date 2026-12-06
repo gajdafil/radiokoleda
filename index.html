@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08110d">
+  <meta name="color-scheme" content="dark">
+  <title>Rádio Koleda</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1f17'/%3E%3Cpath d='M32 10l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z' fill='%23c8a45c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5.2v13.6a1 1 0 0 0 1.55.83l9-6.8a1 1 0 0 0 0-1.66l-9-6.8A1 1 0 0 0 5 5.2z" fill="currentColor"/><rect x="17" y="5" width="2.6" height="14" rx="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6l4.4 3.7V5.8L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-star" viewBox="0 0 64 64"><path d="M32 6l6.2 15.2 16.3 1.3-12.5 10.6 3.9 16L32 40.4 18.1 49.1l3.9-16L9.5 22.5l16.3-1.3z" fill="currentColor"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <a class="brand" href="#/vysilani" aria-label="Rádio Koleda – hlavní stránka">
+      <svg class="brand-star" aria-hidden="true"><use href="#i-star"/></svg>
+      <span class="brand-text"><span class="brand-name">Rádio Koleda</span><span class="brand-sub">vánoční stanice z tvého playlistu</span></span>
+    </a>
+    <div class="onair" id="onair" data-state="off" role="status" aria-live="polite">
+      <span class="lamp" aria-hidden="true"></span>
+      <span class="onair-text">ON AIR</span>
+      <span class="onair-note" id="onairNote">vysílání je vypnuto</span>
+    </div>
+    <nav class="tabs" id="nav" aria-label="Sekce">
+      <a href="#/vysilani" data-view="vysilani">Vysílání</a>
+      <a href="#/archiv" data-view="archiv">Archiv</a>
+      <a href="#/statistiky" data-view="statistiky">Statistiky</a>
+      <a href="#/nastaveni" data-view="nastaveni">Nastavení</a>
+    </nav>
+  </header>
+
+  <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+  <main>
+    <!-- ================= VYSÍLÁNÍ ================= -->
+    <section id="view-vysilani" class="view" aria-label="Vysílání">
+      <div class="stage">
+        <article class="player" aria-label="Právě hraje">
+          <div id="loginCard" class="login-card" hidden>
+            <h2>Zapni rádio</h2>
+            <p>Rádio Koleda hraje náhodné skladby z tvého Spotify playlistu. Potřebuješ Spotify Premium.</p>
+            <button id="btnLogin" class="btn btn-primary" type="button">Přihlásit se přes Spotify</button>
+            <p class="hint" id="loginHint"></p>
+          </div>
+
+          <div id="playerBody">
+            <div class="cover-frame">
+              <img id="cover" class="cover" alt="" hidden>
+              <div id="coverEmpty" class="cover-empty" aria-hidden="true"><svg><use href="#i-star"/></svg></div>
+            </div>
+            <div class="now">
+              <p class="status-line" id="statusLine">Rádio čeká na naladění</p>
+              <h2 class="track-title" id="trackTitle">—</h2>
+              <p class="track-artist" id="trackArtist"></p>
+              <p class="track-album" id="trackAlbum"></p>
+              <p class="track-link"><a id="trackLink" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" hidden>Otevřít skladbu ve Spotify</a></p>
+            </div>
+
+            <div class="dial" aria-label="Průběh skladby">
+              <div class="dial-scale" id="dialScale" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="dial-fill" id="dialFill"></div>
+                <div class="dial-needle" id="dialNeedle"></div>
+              </div>
+              <div class="dial-times"><span id="posTime">0:00</span><span id="durTime">0:00</span></div>
+            </div>
+
+            <div class="controls">
+              <button id="btnPlay" class="btn btn-play" type="button"><svg aria-hidden="true"><use id="btnPlayIcon" href="#i-play"/></svg><span id="btnPlayLabel">Naladit</span></button>
+              <button id="btnSkip" class="btn btn-round" type="button" aria-label="Přeskočit skladbu" title="Přeskočit skladbu (rádio vylosuje další)"><svg aria-hidden="true"><use href="#i-skip"/></svg></button>
+              <label class="volume" for="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr-only">Hlasitost</span>
+                <input id="volume" type="range" min="0" max="100" step="1" value="70"></label>
+            </div>
+
+            <dl class="facts">
+              <div><dt>Následuje</dt><dd id="nextUp">—</dd></div>
+              <div><dt>V této relaci odehráno</dt><dd id="sessionCount">0</dd></div>
+              <div><dt>Příjem</dt><dd id="conn">—</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <aside class="program" aria-label="Programová tabule">
+          <h2 class="program-title">Program</h2>
+          <section class="block block-past" aria-labelledby="hPast">
+            <h3 id="hPast">Co se vysílalo</h3>
+            <ol class="rows" id="listPast"></ol>
+          </section>
+          <section class="block block-now" aria-labelledby="hNow">
+            <h3 id="hNow">Právě hraje</h3>
+            <div id="boxNow" class="now-box"></div>
+          </section>
+          <section class="block block-next" aria-labelledby="hNext">
+            <h3 id="hNext">Následuje</h3>
+            <p class="note" id="nextNote"></p>
+            <ol class="rows" id="listNext"></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= ARCHIV ================= -->
+    <section id="view-archiv" class="view" aria-label="Archiv vysílání" hidden>
+      <h2 class="view-title">Archiv vysílání</h2>
+      <div class="filters">
+        <label>Den
+          <select id="archiveDay"><option value="">Všechny dny</option></select>
+        </label>
+        <label class="grow">Hledat skladbu nebo interpreta
+          <input id="archiveSearch" type="search" placeholder="např. Rolničky" autocomplete="off">
+        </label>
+      </div>
+      <p class="note" id="archiveSummary"></p>
+      <div id="archiveList" class="archive-list"></div>
+      <button id="archiveMore" class="btn btn-ghost" type="button" hidden>Zobrazit starší</button>
+    </section>
+
+    <!-- ================= STATISTIKY ================= -->
+    <section id="view-statistiky" class="view" aria-label="Statistiky" hidden>
+      <h2 class="view-title">Statistiky</h2>
+      <p class="note">Počítá se z historie skutečně odehraných skladeb, ne z plánované fronty.</p>
+      <div class="stat-cards" id="statCards"></div>
+      <div class="stat-lists">
+        <section><h3>Nejčastější interpreti</h3><ol class="rank" id="topArtists"></ol></section>
+        <section><h3>Nejčastější skladby</h3><ol class="rank" id="topTracks"></ol></section>
+      </div>
+    </section>
+
+    <!-- ================= NASTAVENÍ ================= -->
+    <section id="view-nastaveni" class="view" aria-label="Nastavení" hidden>
+      <h2 class="view-title">Nastavení</h2>
+      <div class="settings-grid">
+        <section class="panel">
+          <h3>Spotify</h3>
+          <label>Client ID
+            <input id="setClientId" type="text" autocomplete="off" spellcheck="false" placeholder="z Spotify Developer Dashboardu">
+          </label>
+          <label>Redirect URI (přesně tuto adresu vlož do Dashboardu)
+            <div class="copy-row"><input id="setRedirect" type="text" readonly><button id="btnCopyRedirect" class="btn btn-ghost" type="button">Kopírovat</button></div>
+          </label>
+          <label class="check"><input id="setRemember" type="checkbox"> Zůstat přihlášen na tomto zařízení <span class="hint">(refresh token se uloží do LocalStorage)</span></label>
+          <div class="btn-row">
+            <button id="btnConnect" class="btn btn-primary" type="button">Připojit Spotify</button>
+            <button id="btnDisconnect" class="btn btn-ghost" type="button">Odpojit Spotify</button>
+          </div>
+          <p class="hint" id="authState"></p>
+        </section>
+
+        <section class="panel">
+          <h3>Playlist</h3>
+          <label>URL nebo ID playlistu
+            <input id="setPlaylist" type="text" autocomplete="off" spellcheck="false" placeholder="https://open.spotify.com/playlist/…">
+          </label>
+          <div class="btn-row">
+            <button id="btnLoadPlaylist" class="btn btn-primary" type="button">Načíst playlist</button>
+            <button id="btnRefreshPlaylist" class="btn btn-ghost" type="button">Obnovit seznam skladeb</button>
+          </div>
+          <p class="hint" id="playlistState">Žádný playlist není načten.</p>
+          <p class="hint"><a id="playlistLink" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" hidden>Otevřít playlist ve Spotify</a></p>
+          <details class="tracklist">
+            <summary>Skladby v playlistu</summary>
+            <ol id="playlistTracks"></ol>
+          </details>
+        </section>
+
+        <section class="panel">
+          <h3>Program a vysílání</h3>
+          <label>Počet zobrazených budoucích skladeb
+            <input id="setUpcoming" type="number" min="10" max="30" step="1" value="10">
+          </label>
+          <div class="btn-row">
+            <button id="btnStopBroadcast" class="btn btn-ghost" type="button">Zastavit vysílání</button>
+          </div>
+          <p class="hint">Zavření stránky ani pauza vysílací hodiny nezastaví. Jen toto tlačítko je zastaví; další „Naladit“ pak začne nové vysílání.</p>
+        </section>
+
+        <section class="panel">
+          <h3>Historie</h3>
+          <p class="hint" id="historyState"></p>
+          <div class="btn-row"><button id="btnClearHistory" class="btn btn-danger" type="button">Vymazat historii</button></div>
+          <p class="hint">Historie zůstává zachována i po odhlášení a změně playlistu.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Hudba, metadata a obaly alb jsou dodávány službou <a href="https://www.spotify.com" target="_blank" rel="noopener noreferrer">Spotify</a> a odkazy vedou na jejich obsah ve Spotify. Rádio Koleda je osobní přehrávač pro jednoho posluchače s účtem Premium; nic nenahrává ani nešíří dál a není spojeno se společností Spotify.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
