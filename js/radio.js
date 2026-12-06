@@ -70,7 +70,7 @@ function handleError(err, { fatalPhase = true } = {}) {
     stopLocalAudio('interrupted');
     S.phase = 'idle'; S.wantListening = false;
     authLogout();
-    setStatus('Přihlášení ke Spotify vypršelo. Přihlas se prosím znovu.', 'error');
+    setStatus(`Přihlášení ke Spotify vypršelo nebo bylo odmítnuto${err && err.message ? ` (${err.message})` : ''}. Přihlas se prosím znovu.`, 'error');
     return;
   }
   if (err && err.kind === 'network') {
@@ -122,7 +122,15 @@ async function startPlayerSdk() {
     onState: onPlayerState,
     onPlaybackError: onPlaybackError,
     onFatal: (msg) => { stopLocalAudio('interrupted'); S.phase = 'error'; S.wantListening = false; setStatus(msg, 'error'); },
-    onAuthError: () => handleError({ kind: 'auth' }),
+    onAuthError: (msg) => {
+      console.error('Chyba autentizace přehrávače:', msg);
+      stopLocalAudio('interrupted');
+      Player.disconnect();
+      S.playerReady = false;
+      S.phase = 'error';
+      S.wantListening = false;
+      setStatus(`Spotify odmítlo token přehrávače (${msg || 'bez popisu'}). Ověř, že účet má Premium, a v Nastavení Spotify odpoj a připoj znovu, ať se potvrdí všechna oprávnění.`, 'error');
+    },
     onAutoplayFailed: () => { S.phase = 'paused'; setStatus('Prohlížeč zablokoval automatické přehrávání. Klikni na „Naladit“.', 'warn'); },
   });
 }
@@ -511,3 +519,4 @@ export function getView(now = Date.now()) {
 }
 
 export { UserError };
+```[cite: 9]
